@@ -123,6 +123,8 @@
   "guardvillagers.midnightconfig.contractsEnabled": "Enable Guard Contracts",
   "guardvillagers.midnightconfig.contractLootEnabled": "Contracts Appear As Loot",
   "guardvillagers.midnightconfig.maxSummonedGuards": "Max Summoned Guards Per Player",
+  "guardvillagers.midnightconfig.plainGuardWeight": "Plain Guard Weight",
+  "guardvillagers.midnightconfig.plainGuardWeight.tooltip": "How often a new village guard stays an ordinary guard, compared with the spawn weights of special guards. Higher means fewer special guards.",
   "guardvillagers.midnightconfig.defaultContractTermDays": "Default Contract Term (Days)",
   "commands.guardvillagers.contract.not_holding": "Hold a guard contract in your main hand.",
   "commands.guardvillagers.contract.unknown_guard": "Unknown special guard: %s",

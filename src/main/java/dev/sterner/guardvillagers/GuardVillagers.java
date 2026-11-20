@@ -61,6 +61,7 @@ public class GuardVillagers implements ModInitializer {
     public static final Item GUARD_SPAWN_EGG = new SpawnEggItem(GUARD_VILLAGER, 5651507, 8412749, new Item.Settings());
 
     private static final List<Runnable> PENDING_GUARD_SPAWNS = new ArrayList<>();
+    private static final String GUARD_ROLLED_TAG = MODID + ".guard_rolled";
 
     public static Hand getHandWith(LivingEntity livingEntity, Predicate<Item> itemPredicate) {
         return itemPredicate.test(livingEntity.getMainHandStack().getItem()) ? Hand.MAIN_HAND : Hand.OFF_HAND;
@@ -118,7 +119,7 @@ public class GuardVillagers implements ModInitializer {
         UseEntityCallback.EVENT.register(this::villagerConvert);
 
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (entity instanceof VillagerEntity villagerEntity && villagerEntity.isNatural()) {
+            if (entity instanceof VillagerEntity villagerEntity && villagerEntity.isNatural() && villagerEntity.addCommandTag(GUARD_ROLLED_TAG)) {
                 var spawnChance = MathHelper.clamp(GuardVillagersConfig.spawnChancePerVillager, 0f, 1f);
                 if (world.random.nextFloat() < spawnChance) {
                     synchronized (PENDING_GUARD_SPAWNS) {

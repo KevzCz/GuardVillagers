@@ -108,6 +108,7 @@ interrupts that cast.
 |---|---|---|---|
 | `weight` | int | `1` | Relative spawn weight. Higher = more common. Set to `0` to disable natural spawning (summon-only). |
 | `max_per_village` | int | none | Maximum number of this type allowed near a village (proximity-based, 96 block radius). Omit for no limit. |
+| `chance` | float `0.0–1.0` | none | Chance that a village gets this guard at all, used instead of `weight`. Rolled once per village (the village is found by its bell), so it doesn't add up as more guards spawn there. A village that wins gives it to its next new guard; pair it with `max_per_village: 1` for a one-per-village guard. |
 | `biomes` | array of strings | any | List of biome IDs or tags (e.g. `"#minecraft:is_overworld"`) where this guard can spawn. Omit to allow all biomes. |
 | `dimensions` | array of strings | any | List of dimension IDs (e.g. `"minecraft:overworld"`) where this guard can spawn. Omit to allow all dimensions. |
 | `structures` | array of strings | any | List of structure IDs or structure tags. The guard only spawns if its position is **inside** one of these structures. Omit to allow anywhere. |

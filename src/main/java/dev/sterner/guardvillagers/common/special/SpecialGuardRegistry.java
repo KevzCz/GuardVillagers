@@ -3,6 +3,7 @@ package dev.sterner.guardvillagers.common.special;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.sterner.guardvillagers.GuardVillagers;
+import dev.sterner.guardvillagers.GuardVillagersConfig;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.registry.RegistryKey;
@@ -19,6 +20,8 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.structure.Structure;
+import net.minecraft.world.poi.PointOfInterestStorage;
+import net.minecraft.world.poi.PointOfInterestTypes;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.InputStreamReader;
@@ -36,8 +39,8 @@ public final class SpecialGuardRegistry implements SimpleSynchronousResourceRelo
     public static final SpecialGuardRegistry INSTANCE = new SpecialGuardRegistry();
     private static final String FOLDER = "guardvillagers/special_guards";
     private static final String KEY_DISABLED = "disabled";
-    private static final int DEFAULT_SPAWN_WEIGHT = 100;
     private static final int STRUCTURE_PROBE_STEP = 16;
+    private static final long SEED_MIX = 0x9E3779B97F4A7C15L;
 
     private final Map<Identifier, SpecialGuardDefinition> definitions = new LinkedHashMap<>();
 
@@ -146,7 +149,7 @@ public final class SpecialGuardRegistry implements SimpleSynchronousResourceRelo
             Float chance = definition.spawnChance();
             if (chance == null) {
                 weighted.add(definition);
-            } else if (random.nextFloat() < chance) {
+            } else if (villageWins(world, pos, definition, chance)) {
                 chanceHits.add(definition);
             }
         }
@@ -157,17 +160,21 @@ public final class SpecialGuardRegistry implements SimpleSynchronousResourceRelo
             return null;
         }
 
-        int totalWeight = DEFAULT_SPAWN_WEIGHT;
+        int plainWeight = Math.max(0, GuardVillagersConfig.plainGuardWeight);
+        int totalWeight = plainWeight;
         for (SpecialGuardDefinition definition : weighted) {
             totalWeight += definition.spawnWeight();
         }
-
-        int roll = random.nextInt(totalWeight);
-        if (roll < DEFAULT_SPAWN_WEIGHT) {
+        if (totalWeight <= 0) {
             return null;
         }
 
-        roll -= DEFAULT_SPAWN_WEIGHT;
+        int roll = random.nextInt(totalWeight);
+        if (roll < plainWeight) {
+            return null;
+        }
+
+        roll -= plainWeight;
         for (SpecialGuardDefinition definition : weighted) {
             roll -= definition.spawnWeight();
             if (roll < 0) {
@@ -175,6 +182,21 @@ public final class SpecialGuardRegistry implements SimpleSynchronousResourceRelo
             }
         }
         return weighted.getLast();
+    }
+
+    private static boolean villageWins(ServerWorld world, BlockPos pos, SpecialGuardDefinition definition, float chance) {
+        long seed = world.getSeed() ^ villageKey(world, pos) ^ (long) definition.id().hashCode() * SEED_MIX;
+        return Random.create(seed).nextFloat() < chance;
+    }
+
+    private static long villageKey(ServerWorld world, BlockPos pos) {
+        Optional<BlockPos> bell = world.getPointOfInterestStorage().getNearestPosition(type -> type.matchesKey(PointOfInterestTypes.MEETING), pos,
+                SpecialGuardVillageTracker.VILLAGE_GUARD_RADIUS, PointOfInterestStorage.OccupationStatus.ANY);
+        if (bell.isPresent()) {
+            return bell.get().asLong();
+        }
+        int cell = SpecialGuardVillageTracker.VILLAGE_GUARD_RADIUS * 2;
+        return BlockPos.asLong(Math.floorDiv(pos.getX(), cell), 0, Math.floorDiv(pos.getZ(), cell));
     }
 
     private static boolean matches(ServerWorld world, BlockPos pos, SpecialGuardDefinition definition) {

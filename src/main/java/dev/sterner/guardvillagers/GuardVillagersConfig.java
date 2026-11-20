@@ -101,5 +101,7 @@ public class GuardVillagersConfig extends MidnightConfig {
     @Entry
     public static int maxSummonedGuards = 3;
     @Entry
+    public static int plainGuardWeight = 100;
+    @Entry
     public static int defaultContractTermDays = 3;
 }

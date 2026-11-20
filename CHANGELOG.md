@@ -1,1 +1,2 @@
-Fix barrier spells block other guards from entering
+- Fixed special guards spawning frequently due to how guard spawns
+- Added a new config option

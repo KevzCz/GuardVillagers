@@ -1,0 +1,92 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "guardvillagers"
+version = "${version}"
+displayName = "Wizard Villagers"
+authors = "KevzCz, Fabric port by MrSterner"
+description = '''
+Better village pest controll!
+'''
+logoFile = "assets/guardvillagers/icon.png"
+
+[[mixins]]
+config = "guardvillagers.mixins.json"
+
+[[mixins]]
+config = "guardvillagers.spell_engine.mixins.json"
+
+[[mixins]]
+config = "guardvillagers.irons_spellbooks.mixins.json"
+
+[[dependencies.guardvillagers]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.guardvillagers]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.guardvillagers]]
+modId = "architectury"
+type = "required"
+versionRange = "[13.0.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.guardvillagers]]
+modId = "playeranimator"
+type = "required"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.guardvillagers]]
+modId = "midnightlib"
+type = "required"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.guardvillagers]]
+modId = "spell_engine"
+type = "optional"
+versionRange = "[1.10.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.guardvillagers]]
+modId = "irons_spellbooks"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.guardvillagers]]
+modId = "better_mob_combat_reimagined"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.guardvillagers]]
+modId = "jade"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.guardvillagers]]
+modId = "rpg_dialogue"
+type = "optional"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

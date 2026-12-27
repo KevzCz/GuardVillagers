@@ -1,0 +1,343 @@
+{
+  "type": "minecraft:generic",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "guardvillagers:magic_engine",
+          "engine": "irons_spellbooks"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.35
+        }
+      ],
+      "entries": [
+        {
+          "type": "guardvillagers:optional_one_of",
+          "items": [
+            "irons_spellbooks:copper_spell_book",
+            "irons_spellbooks:iron_spell_book"
+          ],
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "irons_spellbooks:ice_staff"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              },
+              "pools": [
+                "irons_spellbooks:ice"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_one_of",
+          "items": [
+            "irons_spellbooks:copper_spell_book",
+            "irons_spellbooks:iron_spell_book"
+          ],
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "irons_spellbooks:lightning_rod"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              },
+              "pools": [
+                "irons_spellbooks:lightning"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_one_of",
+          "items": [
+            "irons_spellbooks:copper_spell_book",
+            "irons_spellbooks:iron_spell_book"
+          ],
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "irons_spellbooks:blood_staff"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              },
+              "pools": [
+                "irons_spellbooks:blood"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_one_of",
+          "items": [
+            "irons_spellbooks:copper_spell_book",
+            "irons_spellbooks:iron_spell_book"
+          ],
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "irons_spellbooks:artificer_cane"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "guardvillagers:magic_engine",
+          "engine": "spell_engine"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.35
+        }
+      ],
+      "entries": [
+        {
+          "type": "guardvillagers:optional_item",
+          "name": "wizards:spell_book/fire",
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "wizards:wand_fire"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_item",
+          "name": "wizards:spell_book/frost",
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "wizards:wand_frost"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_item",
+          "name": "wizards:spell_book/arcane",
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "wizards:wand_arcane"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_item",
+          "name": "elemental_wizards_rpg:spell_book/aqua",
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "elemental_wizards_rpg:wand_aqua"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_item",
+          "name": "elemental_wizards_rpg:spell_book/terra",
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "elemental_wizards_rpg:wand_terra"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_item",
+          "name": "elemental_wizards_rpg:spell_book/wind",
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "elemental_wizards_rpg:wand_wind"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_item",
+          "name": "paladins:spell_book/priest",
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "paladins:holy_wand"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "guardvillagers:optional_item",
+          "name": "bards_rpg:spell_book/bard",
+          "conditions": [
+            {
+              "condition": "guardvillagers:main_hand",
+              "items": [
+                "bards_rpg:wooden_lute",
+                "bards_rpg:golden_lyre"
+              ]
+            }
+          ],
+          "functions": [
+            {
+              "function": "guardvillagers:fill_spell_book",
+              "spells": {
+                "min": 2,
+                "max": 3
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 8
+              }
+            }
+          ],
+          "conditions": [
+            {
+              "condition": "minecraft:random_chance",
+              "chance": 0.1
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:shield",
+          "conditions": [
+            {
+              "condition": "minecraft:random_chance",
+              "chance": 0.5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

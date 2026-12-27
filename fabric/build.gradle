@@ -1,0 +1,110 @@
+plugins {
+    id "me.modmuss50.mod-publish-plugin" version "2.1.1"
+    id 'com.gradleup.shadow'
+}
+
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
+    modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
+    modCompileOnly("curse.maven:spell-engine-807653:$rootProject.spell_engine_fabric") { transitive = false }
+    modCompileOnly("curse.maven:spell-power-771265:$rootProject.spell_power_fabric") { transitive = false }
+    modCompileOnly("curse.maven:playeranimator-658587:$rootProject.player_animator_fabric") { transitive = false }
+    modCompileOnly("curse.maven:jade-324717:$rootProject.jade_fabric") { transitive = false }
+    modImplementation(include("maven.modrinth:midnightlib:$rootProject.midnightlib_version-fabric")) { transitive = false }
+    include("io.github.llamalad7:mixinextras-fabric:$rootProject.mixinextras_version")
+    modCompileOnly files("$rootDir/libs/$rootProject.rpg_dialogue_compile_jar")
+    compileOnly("curse.maven:better-mob-combat-reimagined-1606434:$rootProject.better_mob_combat_file") { transitive = false }
+    compileOnly("curse.maven:better-combat-by-daedelus-639842:$rootProject.better_combat_file") { transitive = false }
+    compileOnly("maven.modrinth:irons-spells-n-spellbooks:$rootProject.irons_spellbooks_version") { transitive = false }
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand version: inputs.properties.version
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+}
+
+publishMods {
+    dryRun = gradle.startParameter.taskNames.any { it.contains("publishModsDry") }
+
+    file = tasks.remapJar.archiveFile
+    displayName = "Wizard Villagers [FABRIC] [${rootProject.minecraft_version}] - [${project.version}]"
+    type = STABLE
+    modLoaders.add("fabric")
+
+    def changelogFile = rootProject.file("CHANGELOG.md")
+    def changelogText = changelogFile.exists() ? changelogFile.text : ""
+    changelog = changelogText.trim().isEmpty() ? "No changelog provided." : changelogText
+
+    curseforge {
+        projectId = "1266649"
+        accessToken = providers.gradleProperty("cfToken")
+            .orElse(providers.environmentVariable("CF_TOKEN"))
+        minecraftVersions.add("1.21.1")
+        javaVersions.add(JavaVersion.VERSION_21)
+        clientRequired = true
+        serverRequired = true
+    }
+
+    modrinth {
+        projectId = "ZfxwAPOf"
+        accessToken = providers.gradleProperty("modrinthToken")
+            .orElse(providers.environmentVariable("MODRINTH_TOKEN"))
+        minecraftVersions.add("1.21.1")
+        environment = CLIENT_AND_SERVER
+    }
+}
+
+tasks.register("publishModsDry", Copy) {
+    group = "upload"
+    description = "Dry run of publishMods - writes to build/unified-dry/ instead of uploading."
+
+    def publishTasks = tasks.withType(me.modmuss50.mpp.PublishModTask)
+    dependsOn publishTasks
+
+    from(publishTasks.collect { it.dryRunDirectory }) {
+        include "**/*.jar"
+    }
+    into rootProject.layout.buildDirectory.dir("unified-dry")
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+tasks.named("publishMods") { group = "upload" }
+tasks.withType(me.modmuss50.mpp.PublishModTask).configureEach {
+    group = "upload"
+}

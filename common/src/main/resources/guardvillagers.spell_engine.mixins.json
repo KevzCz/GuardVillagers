@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.sterner.guardvillagers.mixin.spellengine",
+  "plugin": "dev.sterner.guardvillagers.platform.SpellEngineMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
+  "mixins": [
+    "ArrowHelperMixin",
+    "EntityRelationsMixin",
+    "GuardArrowImpactMixin",
+    "GuardEntitySpellCasterMixin",
+    "GuardFriendlyFireMixin",
+    "GuardWeaponShotMixin",
+    "SpellHelperGuardMixin",
+    "SpellImpactsMixin",
+    "SpellModifiersMixin",
+    "SpellParametersMixin",
+    "SummonedEntityOwnerMixin",
+    "TickingStatusEffectMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

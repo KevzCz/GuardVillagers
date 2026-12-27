@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "guardvillagers",
+  "version": "${version}",
+  "name": "Wizard Villagers",
+  "description": "Better village pest controll!",
+  "authors": [
+    "KevzCz",
+    "Fabric port by MrSterner"
+  ],
+  "contact": {
+  },
+  "license": "MIT",
+  "icon": "assets/guardvillagers/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.sterner.guardvillagers.fabric.GuardVillagersFabric"
+    ],
+    "client": [
+      "dev.sterner.guardvillagers.fabric.client.GuardVillagersFabricClient"
+    ],
+    "jade": [
+      "dev.sterner.guardvillagers.compat.jade.GuardJadePlugin"
+    ]
+  },
+  "mixins": [
+    "guardvillagers.mixins.json",
+    "guardvillagers.spell_engine.mixins.json",
+    "guardvillagers.irons_spellbooks.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "architectury": ">=13.0.0",
+    "playeranimator": "*",
+    "midnightlib": "*"
+  },
+  "breaks": {
+    "spell_engine": "<1.10.0"
+  },
+  "suggests": {
+    "spell_engine": "*",
+    "wizards": "*",
+    "irons_spellbooks": "*",
+    "better_mob_combat_reimagined": "*",
+    "elemental_wizards_rpg": "*",
+    "archers_expansion": "*",
+    "spellbladenext": "*",
+    "jade": "*",
+    "rpg_dialogue": "*",
+    "rpg_villagers": "*"
+  }
+}

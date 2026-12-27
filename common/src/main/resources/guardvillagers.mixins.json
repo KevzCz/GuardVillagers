@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.sterner.guardvillagers.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MobEntityMixin",
+    "ServerWorldMixin",
+    "VillagerTaskListProviderMixin",
+    "accessor.CrossbowItemAccessor",
+    "accessor.EntityAccessor",
+    "accessor.LivingEntityAccessor",
+    "accessor.LootContextParamSetsAccessor",
+    "accessor.MobAccessor",
+    "accessor.VillagerAccessor",
+    "LivingEntitySpellMeleeMixin",
+    "LivingEntityGuardDamageMixin",
+    "LivingEntitySummonSidesMixin",
+    "CrossbowItemMixin",
+    "ProjectileEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.sterner.guardvillagers.mixin.irons",
+  "plugin": "dev.sterner.guardvillagers.platform.IronsMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "GuardEntityMagicEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

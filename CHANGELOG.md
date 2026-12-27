@@ -1,0 +1,35 @@
+- Fixed special guards spawning frequently due to how guard spawns
+- Added a new config option
+- Now on Fabric and NeoForge from one project. Architectury API is required
+- Guards can cast spells from Iron's Spells 'n Spellbooks. Pick Spell Engine or Iron's in the config; both mods are optional
+- Better Mob Combat Reimagined support
+- Iron's guards ask each spell how far it reaches before they cast it, and walk closer when it is too short
+- Guards follow the same rules as players with Iron's summon spells: one group for each spell, casting again sends them away, and the cooldown starts once they are gone
+- Guards send their Iron's summons away after a minute without a fight. New config option: Dismiss Summons After
+- Iron's spells with several shots, such as Eldritch Blast, fire their shots in a row and then go on cooldown. Wall of Fire and Thunder Step now work for guards
+- Summoned creatures share their caster's side: guards, golems and villagers leave a guard's summons alone, and those summons never turn on the people the guard protects
+- Summons leave when their guard dies
+- Guards with an Iron's staff wear matching robes and can carry a filled spell book. Spell Engine mages can carry a filled spell book too
+- Guards have a banner slot and wear the banner in a leather harness on their back. Archers hang their quiver from the harness belt
+- New config option: Banner Position, for banners on the guard's back or on top of their head
+- The empty weapon, spell and banner slots show an icon. The spell slot's icon follows the active magic mod
+- Removed the "Inventory" text that ran into the buttons on the guard screen
+- The config screen has five tabs, and every option has a name, a description and sensible limits
+- New config option: Ignored Spells, for spells guards should never cast or spawn with
+- New loot table pieces for data packs: guardvillagers:main_hand and guardvillagers:fill_spell_book
+- Fixed the buff priority option having no effect on new guards
+- Fixed toolsmiths repairing iron golems when that option is off
+- Fixed loot functions running twice on the mod's optional item entries
+- Fixed missing subtitles for guard sounds
+- Guards cast spells from armor with Iron's Spells, the same way they already did with Spell Engine
+- Guards use Counterspell against enemy casters and to free trapped allies, hide in Ice Tomb when they are about to die, and blow up their own summons with Sacrifice when it is worth it
+- Spell books give Iron's guards their stats and spell level bonuses
+- Guards show Iron's effects: spells charging in their hands, the Ray of Siphoning beam, Evasion, Charge, Echoing Strikes, glowing eyes and robe capes
+- Guards can use Spell Engine weapon abilities, including every Too Many Weapons ability
+- Spell Engine passives work for guards like they do for players: on cast, on hit, on arrow shot, with their cooldowns and conditions
+- Spell Engine upgrades change guards' projectiles, channels, melee spells, clouds, summons and effect durations
+- Guards' spell cooldowns follow haste and can be shortened by spells
+- Guards' healing beams heal allies
+- Guards' spell animations play at their real length
+- Fixed area spells from guards hitting the main target twice
+- Fixed guards' spell arrows losing their effects, and the release sound playing twice

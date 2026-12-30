@@ -257,7 +257,6 @@ public class GuardEntity extends TamableAnimal implements CrossbowAttackMob, Ran
     @Nullable private ResourceLocation specialGuardType;
     @Nullable private SpecialGuardDefinition appliedDefinition;
     @Nullable private JsonObject inlineDefinitionSource;
-    private Map<String, JsonElement> configOverrides = Map.of();
     private GuardVillagersConfig.SupportBuffPriority buffPriority = GuardVillagersConfig.supportBuffPriority;
     private GuardVillagersConfig.FollowFormation followFormation = GuardVillagersConfig.FollowFormation.FREE;
     private CompoundTag specialEntityData = new CompoundTag();
@@ -882,7 +881,6 @@ public class GuardEntity extends TamableAnimal implements CrossbowAttackMob, Ran
             }
         }
         this.specialEntityData = nbt.contains("SpecialEntityData") ? nbt.getCompound("SpecialEntityData") : new CompoundTag();
-        this.configOverrides = readConfigOverridesFromNbt(nbt);
         if (nbt.contains("BuffPriority")) {
             try { this.buffPriority = GuardVillagersConfig.SupportBuffPriority.valueOf(nbt.getString("BuffPriority")); }
             catch (IllegalArgumentException ignored) { this.buffPriority = GuardVillagersConfig.supportBuffPriority; }
@@ -1021,9 +1019,6 @@ public class GuardEntity extends TamableAnimal implements CrossbowAttackMob, Ran
         if (!this.specialEntityData.isEmpty()) {
             nbt.put("SpecialEntityData", this.specialEntityData.copy());
         }
-        if (!this.configOverrides.isEmpty()) {
-            nbt.putString("ConfigOverrides", writeConfigOverridesJson(this.configOverrides));
-        }
         nbt.putString("BuffPriority", this.buffPriority.name());
         nbt.putString("FollowFormation", this.followFormation.name());
         nbt.putLong("LastGossipTime", this.lastGossipTime);
@@ -1160,11 +1155,11 @@ public class GuardEntity extends TamableAnimal implements CrossbowAttackMob, Ran
     }
 
     public Map<String, JsonElement> getConfigOverrides() {
-        return configOverrides;
+        return ((MobConfigOverrideAccess) this).guardvillagers$getConfigOverrides();
     }
 
     public void setConfigOverrides(Map<String, JsonElement> configOverrides) {
-        this.configOverrides = configOverrides != null ? Map.copyOf(configOverrides) : Map.of();
+        ((MobConfigOverrideAccess) this).guardvillagers$setConfigOverrides(configOverrides);
     }
 
     public CompoundTag getSpecialEntityData() {
@@ -1319,24 +1314,6 @@ public class GuardEntity extends TamableAnimal implements CrossbowAttackMob, Ran
             return isHired() && player.getUUID().equals(getOwnerUUID());
         }
         return true;
-    }
-
-    private static Map<String, JsonElement> readConfigOverridesFromNbt(CompoundTag nbt) {
-        if (!nbt.contains("ConfigOverrides")) {
-            return Map.of();
-        }
-        JsonObject root = JsonParser.parseString(nbt.getString("ConfigOverrides")).getAsJsonObject();
-        Map<String, JsonElement> overrides = new LinkedHashMap<>();
-        for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
-            overrides.put(entry.getKey(), entry.getValue());
-        }
-        return overrides;
-    }
-
-    private static String writeConfigOverridesJson(Map<String, JsonElement> overrides) {
-        JsonObject root = new JsonObject();
-        overrides.forEach(root::add);
-        return root.toString();
     }
 
     @Nullable
@@ -1834,10 +1811,8 @@ public class GuardEntity extends TamableAnimal implements CrossbowAttackMob, Ran
         this.targetSelector.addGoal(3, new HeroHurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new HeroHurtTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Raider.class, true));
-        if (GuardVillagersConfig.attackAllMobs) {
-            this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, true,
-                    GuardTargeting::isProactiveHuntTarget));
-        }
+        this.targetSelector.addGoal(3, new ConfigGatedGoal(new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, true,
+                GuardTargeting::isProactiveHuntTarget), () -> GuardEffectiveConfig.attackAllMobs(this)));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::isAngryAt));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Zombie.class, true));
         this.targetSelector.addGoal(4, new ResetUniversalAngerTargetGoal<>(this, false));

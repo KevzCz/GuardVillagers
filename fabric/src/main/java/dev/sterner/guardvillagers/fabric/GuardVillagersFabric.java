@@ -9,6 +9,6 @@ public final class GuardVillagersFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         GuardVillagers.init();
-        ServerEntityEvents.ENTITY_LOAD.register(GuardVillagers::rollVillageGuard);
+        ServerEntityEvents.ENTITY_LOAD.register(GuardVillagers::onEntityLoad);
     }
 }

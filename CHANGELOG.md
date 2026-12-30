@@ -1,1 +1,2 @@
-- Fixed guards unable to be spawned inside naturally generated villages
+- Properly fix guard's spawning
+- Added a new creative tab for Wizard Villagers that holds the spawn egg and each contract in data

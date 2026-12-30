@@ -19,6 +19,6 @@ public final class GuardVillagersNeoForge {
     }
 
     private static void onEntityJoinLevel(EntityJoinLevelEvent event) {
-        GuardVillagers.rollVillageGuard(event.getEntity(), event.getLevel());
+        GuardVillagers.onEntityLoad(event.getEntity(), event.getLevel());
     }
 }

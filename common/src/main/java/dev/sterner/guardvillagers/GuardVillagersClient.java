@@ -1,6 +1,8 @@
 package dev.sterner.guardvillagers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.architectury.event.events.client.ClientPlayerEvent;
+import dev.architectury.networking.NetworkManager;
 import dev.architectury.registry.ReloadListenerRegistry;
 import dev.architectury.registry.client.level.entity.EntityModelLayerRegistry;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
@@ -17,6 +19,8 @@ import dev.sterner.guardvillagers.client.model.GuardVillagerModel;
 import dev.sterner.guardvillagers.client.renderer.GuardRenderer;
 import dev.sterner.guardvillagers.client.screen.GuardVillagerScreen;
 import dev.sterner.guardvillagers.common.animation.GuardAnimationDurations;
+import dev.sterner.guardvillagers.common.contract.ContractCatalog;
+import dev.sterner.guardvillagers.common.network.ContractListPacket;
 import dev.sterner.guardvillagers.common.magic.GuardMagic;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -60,6 +64,9 @@ public final class GuardVillagersClient {
         EntityModelLayerRegistry.register(GUARD_STEVE_BANNER_MOUNT, () -> GuardBannerMountModel.createLayer(HeadShape.PLAYER));
         EntityRendererRegistry.register(GuardVillagers.GUARD_VILLAGER, GuardRenderer::new);
         GuardMagic.engine().initClient();
+        NetworkManager.registerReceiver(NetworkManager.Side.S2C, ContractListPacket.ID, ContractListPacket.PACKET_CODEC,
+                (payload, context) -> context.queue(() -> payload.handle(context)));
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> ContractCatalog.set(List.of()));
     }
 
     public static void addLevelRenderHook(GuardLevelRenderHook hook) {

@@ -14,6 +14,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.serialization.JsonOps;
 import dev.sterner.guardvillagers.GuardVillagers;
 import dev.sterner.guardvillagers.common.contract.ContractCost;
+import dev.sterner.guardvillagers.common.contract.ContractItem;
 import dev.sterner.guardvillagers.common.contract.ContractLootRegistry;
 import dev.sterner.guardvillagers.common.contract.ContractProgress;
 import dev.sterner.guardvillagers.common.contract.ContractTerms;
@@ -240,9 +241,7 @@ public final class GuardContractCommand {
     private static int deliver(CommandContext<CommandSourceStack> context, ContractTerms terms) throws CommandSyntaxException {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, ARG_TARGETS);
         for (ServerPlayer player : targets) {
-            ItemStack stack = new ItemStack(GuardVillagers.CONTRACT);
-            stack.set(GuardContractComponents.CONTRACT_TERMS, terms);
-            player.getInventory().placeItemBackInInventory(stack);
+            player.getInventory().placeItemBackInInventory(ContractItem.of(terms));
         }
         context.getSource().sendSuccess(() -> Component.translatable(MSG_GIVEN, targets.size(), terms.displayName()), true);
         return targets.size();

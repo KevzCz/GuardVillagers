@@ -402,6 +402,26 @@ Overrides global GuardVillagers config values for this guard only. All keys are 
 | `followHero` | bool | `true` | Whether this guard follows the Hero of the Village player. |
 | `giveGuardStuffHotv` | bool | `false` | If true, the Hero of the Village event gives this guard extra items. |
 | `setGuardPatrolHotv` | bool | `false` | If true, the Hero of the Village event puts this guard in patrol mode. |
+| `attackAllMobs` | bool | `false` | If true, this guard hunts every hostile mob. |
+
+#### Overrides on other mobs
+
+Any mob can carry its own overrides in a `ConfigOverrides` tag: a JSON object stored as a string, the same format guards use. A key the mob doesn't have follows the global config, and changing the config applies to every mob without that key straight away. These keys are read from the mob itself:
+
+| Key | Mob | Effect |
+|---|---|---|
+| `clericHealing` | villager | Clerics heal hurt guards and players. |
+| `blackSmithHealing` | villager | Armorers, toolsmiths and weaponsmiths repair hurt iron golems. |
+| `villagersRunFromPolarBears` | villager | Keeps away from polar bears. |
+| `witchesVillager` | villager, witch | The villager runs from witches; the witch attacks villagers, iron golems and guards. |
+| `illagersRunFromPolarBears` | illager | Keeps away from polar bears. |
+| `attackAllMobs` | hostile mob | Hunts guards. |
+| `raidAnimals` | raider | Attacks animals during a raid. |
+
+```
+/data merge entity @e[type=villager,limit=1,sort=nearest] {ConfigOverrides:'{"clericHealing":false}'}
+/data remove entity @e[type=villager,limit=1,sort=nearest] ConfigOverrides
+```
 
 ---
 

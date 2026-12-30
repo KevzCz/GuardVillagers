@@ -6,23 +6,29 @@ import dev.architectury.event.events.common.CommandRegistrationEvent;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.InteractionEvent;
 import dev.architectury.event.events.common.LifecycleEvent;
+import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
+import dev.architectury.platform.Platform;
 import dev.architectury.registry.CreativeTabRegistry;
 import dev.architectury.registry.ReloadListenerRegistry;
 import dev.architectury.registry.level.entity.EntityAttributeRegistry;
 import dev.architectury.registry.menu.MenuRegistry;
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
+import dev.architectury.utils.Env;
 import dev.sterner.guardvillagers.common.animation.GuardAnimationDurations;
 import dev.sterner.guardvillagers.common.command.GuardContractCommand;
 import dev.sterner.guardvillagers.common.command.GuardDebugCommand;
+import dev.sterner.guardvillagers.common.contract.ContractCatalog;
 import dev.sterner.guardvillagers.common.contract.ContractItem;
 import dev.sterner.guardvillagers.common.contract.ContractLootRegistry;
 import dev.sterner.guardvillagers.common.contract.GuardContractComponents;
 import dev.sterner.guardvillagers.common.entity.GuardArmorThemeManager;
 import dev.sterner.guardvillagers.common.entity.GuardEntity;
+import dev.sterner.guardvillagers.common.entity.VillageMobGoals;
 import dev.sterner.guardvillagers.common.loot.GuardLootRegistration;
+import dev.sterner.guardvillagers.common.network.ContractListPacket;
 import dev.sterner.guardvillagers.common.network.GuardBuffPriorityPacket;
 import dev.sterner.guardvillagers.common.network.GuardData;
 import dev.sterner.guardvillagers.common.network.GuardDismissPacket;
@@ -39,8 +45,11 @@ import eu.midnightdust.lib.config.MidnightConfig;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -60,6 +69,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
@@ -89,6 +99,8 @@ public final class GuardVillagers {
     private static final double HELP_RANGE_VERTICAL = 5.0D;
     private static final String GUARD_ROLLED_TAG = MODID + ".guard_rolled";
     private static final String GUARD_ENTITY_ID = "guard";
+    private static final String TAB_ID = "main";
+    private static final String TAB_TITLE = "itemGroup." + MODID + "." + TAB_ID;
     private static final EquipmentSlot[] DROP_SLOTS = {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.FEET,
             EquipmentSlot.LEGS, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND
@@ -98,6 +110,7 @@ public final class GuardVillagers {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(MODID, Registries.ITEM);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(MODID, Registries.MENU);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(MODID, Registries.SOUND_EVENT);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(MODID, Registries.CREATIVE_MODE_TAB);
 
     public static final RegistrySupplier<EntityType<GuardEntity>> GUARD_VILLAGER = ENTITY_TYPES.register(GUARD_ENTITY_ID,
             () -> EntityType.Builder.of(GuardEntity::new, MobCategory.CREATURE).sized(GUARD_WIDTH, GUARD_HEIGHT).build(id(GUARD_ENTITY_ID).toString()));
@@ -106,6 +119,14 @@ public final class GuardVillagers {
             () -> new ContractItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final RegistrySupplier<Item> GUARD_SPAWN_EGG = ITEMS.register("guard_spawn_egg",
             () -> new ArchitecturySpawnEggItem(GUARD_VILLAGER, SPAWN_EGG_BACKGROUND, SPAWN_EGG_HIGHLIGHT, new Item.Properties()));
+
+    public static final RegistrySupplier<CreativeModeTab> TAB = TABS.register(TAB_ID, () -> CreativeTabRegistry.create(builder -> builder
+            .title(Component.translatable(TAB_TITLE))
+            .icon(() -> new ItemStack(GUARD_SPAWN_EGG.get()))
+            .displayItems((parameters, output) -> {
+                output.accept(GUARD_SPAWN_EGG.get());
+                ContractCatalog.get().forEach(terms -> output.accept(ContractItem.of(terms)));
+            })));
 
     public static final MenuType<GuardVillagerScreenHandler> GUARD_SCREEN_HANDLER =
             MenuRegistry.ofExtended((syncId, inventory, buf) -> new GuardVillagerScreenHandler(syncId, inventory, GuardData.PACKET_CODEC.decode(buf)));
@@ -138,6 +159,7 @@ public final class GuardVillagers {
         ITEMS.register();
         MENUS.register();
         SOUNDS.register();
+        TABS.register();
         GuardContractComponents.register();
         GuardLootRegistration.register();
         EntityAttributeRegistry.register(GUARD_VILLAGER, GuardEntity::createAttributes);
@@ -155,6 +177,11 @@ public final class GuardVillagers {
                 (payload, context) -> context.queue(() -> payload.handle(context)));
         NetworkManager.registerReceiver(NetworkManager.Side.C2S, GuardDismissPacket.ID, GuardDismissPacket.PACKET_CODEC,
                 (payload, context) -> context.queue(() -> payload.handle(context)));
+        if (Platform.getEnvironment() == Env.SERVER) {
+            NetworkManager.registerS2CPayloadType(ContractListPacket.ID, ContractListPacket.PACKET_CODEC);
+        }
+        PlayerEvent.PLAYER_JOIN.register(GuardVillagers::sendContracts);
+        TickEvent.SERVER_POST.register(GuardVillagers::resendContractsAfterReload);
 
         LifecycleEvent.SERVER_STARTING.register(server -> GuardAnimationDurations.loadFromMods());
         ReloadListenerRegistry.register(PackType.SERVER_DATA, SpecialGuardRegistry.INSTANCE, SpecialGuardRegistry.INSTANCE.getId());
@@ -162,14 +189,31 @@ public final class GuardVillagers {
         ReloadListenerRegistry.register(PackType.SERVER_DATA, ContractLootRegistry.INSTANCE, ContractLootRegistry.INSTANCE.getId());
         GuardCompat.init();
 
-        CreativeTabRegistry.append(CreativeModeTabs.FUNCTIONAL_BLOCKS, GUARD_SPAWN_EGG);
+        CreativeTabRegistry.append(CreativeModeTabs.SPAWN_EGGS, GUARD_SPAWN_EGG);
 
         EntityEvent.LIVING_HURT.register(GuardVillagers::onDamage);
         InteractionEvent.INTERACT_ENTITY.register(GuardVillagers::villagerConvert);
         TickEvent.SERVER_LEVEL_POST.register(level -> runPendingSpawns());
     }
 
-    public static void rollVillageGuard(Entity entity, Level world) {
+    private static void sendContracts(ServerPlayer player) {
+        if (NetworkManager.canPlayerReceive(player, ContractListPacket.ID)) {
+            NetworkManager.sendToPlayer(player, ContractListPacket.current());
+        }
+    }
+
+    private static void resendContractsAfterReload(MinecraftServer server) {
+        if (ContractLootRegistry.INSTANCE.takeChanged()) {
+            server.getPlayerList().getPlayers().forEach(GuardVillagers::sendContracts);
+        }
+    }
+
+    public static void onEntityLoad(Entity entity, Level world) {
+        VillageMobGoals.add(entity, world);
+        rollVillageGuard(entity, world);
+    }
+
+    private static void rollVillageGuard(Entity entity, Level world) {
         if (!(world instanceof ServerLevel serverWorld)) {
             return;
         }

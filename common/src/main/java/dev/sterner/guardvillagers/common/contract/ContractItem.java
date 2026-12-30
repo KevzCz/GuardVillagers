@@ -74,6 +74,12 @@ public class ContractItem extends Item {
         super(settings);
     }
 
+    public static ItemStack of(ContractTerms terms) {
+        ItemStack stack = new ItemStack(GuardVillagers.CONTRACT);
+        stack.set(GuardContractComponents.CONTRACT_TERMS, terms);
+        return stack;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
         ItemStack stack = user.getItemInHand(hand);

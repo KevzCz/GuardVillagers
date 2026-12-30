@@ -109,8 +109,7 @@ public final class GuardTargeting {
 
     
     public static boolean isProactiveHuntTarget(LivingEntity entity) {
-        return GuardVillagersConfig.attackAllMobs
-                && entity instanceof Mob
+        return entity instanceof Mob
                 && isHostileMob(entity)
                 && !isBlacklisted(entity);
     }

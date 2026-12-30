@@ -5,8 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "MobEntityMixin",
-    "ServerWorldMixin",
     "VillagerTaskListProviderMixin",
+    "accessor.CreativeModeTabsAccessor",
     "accessor.CrossbowItemAccessor",
     "accessor.EntityAccessor",
     "accessor.LivingEntityAccessor",

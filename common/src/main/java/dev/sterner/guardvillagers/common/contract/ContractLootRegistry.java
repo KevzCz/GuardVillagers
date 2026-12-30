@@ -13,8 +13,10 @@ import net.minecraft.util.RandomSource;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public final class ContractLootRegistry implements ResourceManagerReloadListener {
 
@@ -47,6 +49,7 @@ public final class ContractLootRegistry implements ResourceManagerReloadListener
     }
 
     private final List<Rule> rules = new ArrayList<>();
+    private volatile boolean changed;
 
     private ContractLootRegistry() {}
     public ResourceLocation getId() {
@@ -71,6 +74,23 @@ public final class ContractLootRegistry implements ResourceManagerReloadListener
             }
         });
         GuardVillagers.LOGGER.info("Loaded {} contract loot rules", rules.size());
+        changed = true;
+    }
+
+    public List<ContractTerms> allContracts() {
+        Set<ContractTerms> terms = new LinkedHashSet<>();
+        for (Rule rule : rules) {
+            for (WeightedContract contract : rule.contracts()) {
+                terms.add(contract.terms());
+            }
+        }
+        return List.copyOf(terms);
+    }
+
+    public boolean takeChanged() {
+        boolean was = changed;
+        changed = false;
+        return was;
     }
 
     public List<Rule> all() {

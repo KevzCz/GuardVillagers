@@ -2,7 +2,6 @@ package dev.sterner.guardvillagers.common.contract;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.sterner.guardvillagers.GuardVillagers;
 import dev.sterner.guardvillagers.GuardVillagersConfig;
 import java.util.List;
 import java.util.function.Consumer;
@@ -51,11 +50,7 @@ public class ContractLootEntry extends LootPoolSingletonContainer {
             if (context.getRandom().nextFloat() >= rule.chance()) {
                 continue;
             }
-            ContractLootRegistry.pick(rule.contracts(), context.getRandom()).ifPresent(terms -> {
-                ItemStack stack = new ItemStack(GuardVillagers.CONTRACT);
-                stack.set(GuardContractComponents.CONTRACT_TERMS, terms);
-                lootConsumer.accept(stack);
-            });
+            ContractLootRegistry.pick(rule.contracts(), context.getRandom()).map(ContractItem::of).ifPresent(lootConsumer);
         }
     }
 }

@@ -166,13 +166,12 @@ public final class GuardVillagers {
 
         EntityEvent.LIVING_HURT.register(GuardVillagers::onDamage);
         InteractionEvent.INTERACT_ENTITY.register(GuardVillagers::villagerConvert);
-        EntityEvent.ADD.register(GuardVillagers::onEntityAdded);
         TickEvent.SERVER_LEVEL_POST.register(level -> runPendingSpawns());
     }
 
-    private static EventResult onEntityAdded(Entity entity, Level world) {
+    public static void rollVillageGuard(Entity entity, Level world) {
         if (!(world instanceof ServerLevel serverWorld)) {
-            return EventResult.pass();
+            return;
         }
         if (entity instanceof Villager villagerEntity && villagerEntity.assignProfessionWhenSpawned() && villagerEntity.addTag(GUARD_ROLLED_TAG)) {
             float spawnChance = Mth.clamp(GuardVillagersConfig.spawnChancePerVillager, 0f, 1f);
@@ -182,7 +181,6 @@ public final class GuardVillagers {
                 }
             }
         }
-        return EventResult.pass();
     }
 
     private static void spawnGuardFor(Villager villagerEntity, ServerLevel world) {

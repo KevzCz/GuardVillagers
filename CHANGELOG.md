@@ -1,11 +1,1 @@
-- Wizard Villagers now is able to use either Iron's Spells 'n Spellbooks or Spell Engine (SE as default and configurable inside the configs), which means they are no longer a required dependency.
-- Overall improvements on the casting system and fixes on the spell engine compat
-- Added Better Mob Combat Reimagined Compat.
-- Added textures for slots that are missing them.
-- Added a new banner slot for guards.
-- New config options for ignoring certain spells or spells they should never spawn with.
-- New loot table pieces for data packs: guardvillagers:main_hand and guardvillagers:fill_spell_book
-- Fixed the buff priority option having no effect on new guards
-- Fixed toolsmiths repairing iron golems when that option is off
-- Fixed loot functions running twice on the mod's optional item entries
-- Fixed missing subtitles for guard sounds
+- Fixed guards unable to be spawned inside naturally generated villages
